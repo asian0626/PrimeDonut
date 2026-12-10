@@ -84,6 +84,17 @@ public final class AppDependencies {
             config.preferPrimaryEngine = true
             config.preferredPrimaryPlatform = .spotify
         }
+        if !UserDefaults.standard.bool(forKey: "PrimeDonut.DidSetYouTubeMusicPrimaryV4") {
+            UserDefaults.standard.set(true, forKey: "PrimeDonut.DidSetYouTubeMusicPrimaryV4")
+            // Playback policy (user decision 2026-12-10, supersedes V3):
+            // priority is YouTube Music -> Spotify -> Apple Music ->
+            // NetEase (the recommendation tabs follow the same order),
+            // so the preferred primary engine is YouTube Music (the
+            // site player). Spotify stays connected via App Remote as
+            // the second source.
+            config.preferPrimaryEngine = true
+            config.preferredPrimaryPlatform = .youtubeMusic
+        }
         let localization = LocalizationManager()
         localization.selectedLanguage = config.language
         self.configStore = config

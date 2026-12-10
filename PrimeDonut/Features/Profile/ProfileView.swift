@@ -53,7 +53,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(deps.l10n.localized("tab.profile"))
                     .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
 
                 Text(deps.l10n.localized("profile.platformsSubtitle"))
                     .font(.footnote)
@@ -67,7 +67,7 @@ struct ProfileView: View {
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .frame(width: 42, height: 42)
                     .beansCard(cornerRadius: 21)
             }
@@ -88,7 +88,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(heroTitle)
                         .font(.headline.bold())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
 
                     Text(heroSubtitle)
                         .font(.caption)
@@ -130,7 +130,7 @@ struct ProfileView: View {
 
     private var defaultAvatar: some View {
         Circle()
-            .fill(Color.white.opacity(0.08))
+            .fill(Color.primary.opacity(0.06))
             .frame(width: 54, height: 54)
             .overlay {
                 Image(systemName: "person.fill")
@@ -166,7 +166,7 @@ struct ProfileView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(deps.l10n.localized("profile.multiPlatformTitle"))
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                         Text(deps.l10n.localized("profile.multiPlatformSubtitle"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -181,7 +181,7 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
 
-            Divider().overlay(Color.white.opacity(0.08)).padding(.leading, 58)
+            Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 58)
 
             Button {
                 Task {
@@ -194,7 +194,7 @@ struct ProfileView: View {
                     amberIcon("checkmark.circle.fill")
                     Text(deps.l10n.localized("profile.syncAllAction"))
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Spacer()
                     if isSyncing {
                         ProgressView().tint(.secondary)
@@ -217,7 +217,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(deps.l10n.localized("theme.title"))
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Text(deps.l10n.localized("profile.diySubtitle"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -246,7 +246,7 @@ struct ProfileView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(deps.l10n.localized("player.preferPrimaryEngine"))
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                         Text(deps.l10n.localized("profile.crossMatchSubtitle"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -262,11 +262,11 @@ struct ProfileView: View {
             .buttonStyle(.plain)
 
             if expandCrossMatchCard {
-                Divider().overlay(Color.white.opacity(0.08)).padding(.leading, 58)
+                Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 58)
                 VStack(spacing: 10) {
                     Toggle(deps.l10n.localized("player.preferPrimaryEngine"), isOn: config.preferPrimaryEngine)
                         .tint(deps.configStore.theme.resolvedAccentColor)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
 
                     if config.wrappedValue.preferPrimaryEngine {
                         Picker(
@@ -301,7 +301,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(deps.l10n.localized("profile.moreSettingsTitle"))
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Text(deps.l10n.localized("profile.moreSettingsSubtitle"))
                         .font(.caption)
                         .foregroundStyle(.secondary)

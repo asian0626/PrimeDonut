@@ -32,6 +32,7 @@ struct RootView: View {
                 .tag(3)
         }
         .tint(deps.configStore.theme.resolvedAccentColor)
+        .prismTabBarMinimize()
         .prismTabBottomAccessory {
             MiniPlayerBar {
                 showFullPlayer = true
@@ -45,6 +46,23 @@ struct RootView: View {
         .sheet(isPresented: $showFullPlayer) {
             PlayerView()
         }
+        #endif
+    }
+}
+
+private extension View {
+    /// iOS 26 Liquid Glass tab bar that minimizes while scrolling,
+    /// like Apple Music. No-op on earlier systems.
+    @ViewBuilder
+    func prismTabBarMinimize() -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            self.tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
+        }
+        #else
+        self
         #endif
     }
 }

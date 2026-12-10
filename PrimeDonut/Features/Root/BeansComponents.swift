@@ -1,11 +1,16 @@
 import SwiftUI
 
 extension View {
+    /// Card surface in the Apple-native style: a system material that
+    /// adapts to light/dark mode and whatever wallpaper sits behind it,
+    /// a hairline separator stroke, and a soft ambient shadow. Replaces
+    /// the old flat dark-gray block (2026-12-10 UI upgrade).
     func beansCard(cornerRadius: CGFloat = 22) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return self
-            .background(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.92), in: shape)
-            .overlay(shape.stroke(Color.white.opacity(0.09), lineWidth: 0.75))
+            .background(.regularMaterial, in: shape)
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
     }
 }
 
@@ -77,6 +82,10 @@ struct BeansCoverImage: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+        )
     }
 
     private var placeholder: some View {
@@ -139,7 +148,7 @@ struct BeansTrackRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(track.title)
                         .font(.body.weight(.medium))
-                        .foregroundStyle(isCurrent ? deps.configStore.theme.resolvedAccentColor : .white)
+                        .foregroundStyle(isCurrent ? deps.configStore.theme.resolvedAccentColor : .primary)
                         .lineLimit(1)
 
                     HStack(spacing: 6) {
@@ -148,7 +157,7 @@ struct BeansTrackRow: View {
                                 .font(.system(size: 10, weight: .bold))
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 1)
-                                .background(Color.white.opacity(0.12), in: Capsule())
+                                .background(Color.primary.opacity(0.08), in: Capsule())
                                 .foregroundStyle(.secondary)
                         }
                         Text(track.artist)
@@ -280,7 +289,7 @@ struct RemoteTrackListView: View {
                             .padding(.vertical, 10)
 
                             if idx < tracks.count - 1 {
-                                Divider().overlay(Color.white.opacity(0.06)).padding(.leading, 72)
+                                Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 72)
                             }
                         }
                     }
@@ -317,7 +326,7 @@ struct RemoteTrackListView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(resolvedTitle)
                     .font(.title3.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 Text("\(tracks.count) \(deps.l10n.localized("playlist.tracksCount"))")
                     .font(.caption)
                     .foregroundStyle(.secondary)

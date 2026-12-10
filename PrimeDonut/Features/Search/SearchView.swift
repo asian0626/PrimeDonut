@@ -81,7 +81,7 @@ struct SearchView: View {
                                 }
 
                                 if idx < results.count - 1 {
-                                    Divider().overlay(Color.white.opacity(0.06)).padding(.leading, 72)
+                                    Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 72)
                                 }
                             }
                         }
@@ -109,7 +109,7 @@ struct SearchView: View {
         HStack {
             Text(deps.l10n.localized("tab.search"))
                 .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             Spacer()
 
@@ -134,7 +134,7 @@ struct SearchView: View {
                     BeansPlatformIconBadge(platform: selectedScope.platform, size: 22)
                     Text(scopeTitle(selectedScope))
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -155,7 +155,7 @@ struct SearchView: View {
                 .foregroundStyle(.secondary)
 
             TextField(deps.l10n.localized("search.placeholder"), text: $query)
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .submitLabel(.search)
                 .onSubmit {
                     Task { await performSearch() }
@@ -187,7 +187,7 @@ struct SearchView: View {
                     .foregroundStyle(deps.configStore.theme.resolvedAccentColor)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 6)
-                    .background(Color.white.opacity(0.09), in: Capsule())
+                    .background(Color.primary.opacity(0.08), in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -211,7 +211,7 @@ struct SearchView: View {
                         hotRankBadge(rank)
                         Text(word)
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                             .lineLimit(1)
                     }
                     .padding(.horizontal, 12)

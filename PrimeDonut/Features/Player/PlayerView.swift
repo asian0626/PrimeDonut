@@ -317,6 +317,10 @@ struct PlayerView: View {
             .shadow(color: palette.highlight.color.opacity(0.35), radius: 24, y: 12)
         }
         .matchedGeometryEffect(id: "albumCover", in: coverNamespace)
+        // Apple Music behaviour: artwork settles smaller while paused and
+        // blooms to full size while playing.
+        .scaleEffect(state.isPlaying ? 1 : 0.88)
+        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: state.isPlaying)
         .onTapGesture {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
                 showLyricsMode = true
@@ -385,6 +389,7 @@ struct PlayerView: View {
                     Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
                         .font(.title2)
                         .padding(6)
+                        .contentTransition(.symbolEffect(.replace))
                 }
                 .prismGlassButton(prominent: true, tint: theme.resolvedAccentColor)
 
@@ -413,6 +418,8 @@ struct PlayerView: View {
                         Task { await deps.coordinator.toggleCurrentFavorite() }
                     } label: {
                         Image(systemName: track.isFavorite ? "heart.fill" : "heart")
+                            .foregroundStyle(track.isFavorite ? Color.red : Color.primary)
+                            .contentTransition(.symbolEffect(.replace))
                     }
                     .prismGlassButton()
                 }

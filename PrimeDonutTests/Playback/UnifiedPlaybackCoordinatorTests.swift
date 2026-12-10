@@ -328,7 +328,7 @@ struct UnifiedPlaybackCoordinatorTests {
         #expect(controller.isCommandCenterOwned == false)
     }
 
-    @Test func fallsBackFromUnplayableSpotifyAndGrayNetEaseToAppleMusic() async throws {
+    @Test func fallsBackFromUnplayableSpotifyToYouTubeMusicFirst() async throws {
         let spotifyEngine = MockPlaybackEngine(platform: .spotify, requiresDirectStreamURL: true)
         let neteaseEngine = MockPlaybackEngine(platform: .netease, requiresDirectStreamURL: true)
         let appleEngine = MockPlaybackEngine(platform: .appleMusic, requiresDirectStreamURL: false)
@@ -375,10 +375,11 @@ struct UnifiedPlaybackCoordinatorTests {
 
         await coordinator.play(track: spotifyTrack, inQueue: [spotifyTrack])
         #expect(coordinator.state.isPlaying == true)
-        #expect(coordinator.state.activeEnginePlatform == .appleMusic)
-        #expect(appleEngine.loadedBindings.first?.externalTrackID == "am-love")
-        // YouTube Music is no longer a playback source, even as a fallback.
-        #expect(youtubeEngine.loadedBindings.isEmpty)
+        // Priority order (2026-12-10): YouTube Music is the first
+        // cross-platform fallback, ahead of Apple Music and NetEase.
+        #expect(coordinator.state.activeEnginePlatform == .youtubeMusic)
+        #expect(youtubeEngine.loadedBindings.first?.externalTrackID == "SQFLlWDWNLE")
+        #expect(appleEngine.loadedBindings.isEmpty)
     }
 
     @Test func retriesSecondAppleCandidateWhenFirstCandidateThrowsTrackUnavailable() async throws {
@@ -387,6 +388,9 @@ struct UnifiedPlaybackCoordinatorTests {
         let appleEngine = MockPlaybackEngine(platform: .appleMusic, requiresDirectStreamURL: false)
         appleEngine.failingTrackIDs = ["am-blocked"]
         let youtubeEngine = MockPlaybackEngine(platform: .youtubeMusic, requiresDirectStreamURL: false)
+        // YouTube Music is now the first fallback (2026-12-10 priority);
+        // make its match fail so the Apple candidate retry is exercised.
+        youtubeEngine.failingTrackIDs = ["yt-match"]
 
         let spotifyProvider = StubProvider(platform: .spotify, streamURLResolver: { _ in nil })
         let appleProvider = StubProvider(
@@ -444,7 +448,7 @@ struct UnifiedPlaybackCoordinatorTests {
         }
     }
 
-    @Test func spotifyTracksPlayViaSpotifyEngineFirstAndAppleMusicIsTheFallback() async throws {
+    @Test func spotifyTracksTrySpotifyThenYouTubeMusicThenAppleMusic() async throws {
         let spotifyEngine = MockPlaybackEngine(platform: .spotify, requiresDirectStreamURL: false)
         let appleEngine = MockPlaybackEngine(platform: .appleMusic, requiresDirectStreamURL: false)
         let youtubeEngine = MockPlaybackEngine(platform: .youtubeMusic, requiresDirectStreamURL: false)
@@ -471,8 +475,8 @@ struct UnifiedPlaybackCoordinatorTests {
             providers: [.spotify: spotifyProvider, .appleMusic: appleProvider, .youtubeMusic: youtubeProvider]
         )
 
-        // Spotify is the primary engine again (App Remote): a Spotify track
-        // plays on the Spotify engine first, even when other matches exist.
+        // A Spotify track first tries its own source (the Spotify engine,
+        // App Remote), even when matches exist on other platforms.
         let spotifyTrack = UnifiedTrackSnapshot(
             id: UUID(),
             externalTrackID: "sp-1",
@@ -489,8 +493,9 @@ struct UnifiedPlaybackCoordinatorTests {
         #expect(spotifyEngine.loadedBindings.first?.externalTrackID == "sp-1")
         #expect(youtubeEngine.loadedBindings.isEmpty)
 
-        // When the Spotify engine cannot play a track, Apple Music is the
-        // secondary source; YouTube Music is never used.
+        // When the Spotify engine cannot play a track, the first fallback
+        // is YouTube Music (priority order 2026-12-10: YouTube Music ->
+        // Spotify -> Apple Music -> NetEase).
         spotifyEngine.failingTrackIDs = ["sp-2"]
         let fallbackTrack = UnifiedTrackSnapshot(
             id: UUID(),
@@ -504,8 +509,26 @@ struct UnifiedPlaybackCoordinatorTests {
         )
         await coordinator.play(track: fallbackTrack, inQueue: [fallbackTrack])
         #expect(coordinator.state.isPlaying == true)
+        #expect(coordinator.state.activeEnginePlatform == .youtubeMusic)
+        #expect(youtubeEngine.loadedBindings.first?.externalTrackID == "yt-match-2")
+        #expect(appleEngine.loadedBindings.isEmpty)
+
+        // If YouTube Music also fails, Apple Music is next in the order.
+        spotifyEngine.failingTrackIDs = ["sp-2", "sp-3"]
+        youtubeEngine.failingTrackIDs = ["yt-match-2"]
+        let thirdTrack = UnifiedTrackSnapshot(
+            id: UUID(),
+            externalTrackID: "sp-3",
+            title: "Second Song",
+            artist: "Artist B",
+            album: "",
+            durationSeconds: 210,
+            primarySource: .spotify,
+            bindings: [TrackSourceBinding(platform: .spotify, externalTrackID: "sp-3", durationSeconds: 210)]
+        )
+        await coordinator.play(track: thirdTrack, inQueue: [thirdTrack])
+        #expect(coordinator.state.isPlaying == true)
         #expect(coordinator.state.activeEnginePlatform == .appleMusic)
         #expect(appleEngine.loadedBindings.first?.externalTrackID == "am-match-2")
-        #expect(youtubeEngine.loadedBindings.isEmpty)
     }
 }

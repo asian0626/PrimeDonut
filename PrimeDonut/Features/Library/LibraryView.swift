@@ -125,7 +125,7 @@ struct LibraryView: View {
                 HStack(spacing: 8) {
                     Text(deps.l10n.localized("tab.library"))
                         .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Image(systemName: "chevron.down")
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -137,7 +137,7 @@ struct LibraryView: View {
                 .foregroundStyle(.secondary)
 
             Divider()
-                .overlay(Color.white.opacity(0.08))
+                .overlay(Color.primary.opacity(0.08))
                 .padding(.top, 8)
         }
         .padding(.top, 6)
@@ -155,7 +155,7 @@ struct LibraryView: View {
         return VStack(alignment: .leading, spacing: 14) {
             Text(deps.l10n.localized("library.myPlaylists"))
                 .font(.title3.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             if !isLoggedIn && scopedMirrorPlaylists.isEmpty {
                 Button {
@@ -197,7 +197,7 @@ struct LibraryView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(playlist.name)
                                         .font(.body.weight(.medium))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(.primary)
                                         .lineLimit(1)
                                     Text("\(playlist.entries.count) \(deps.l10n.localized("playlist.tracksCount"))")
                                         .font(.caption)
@@ -214,7 +214,7 @@ struct LibraryView: View {
                         .buttonStyle(.plain)
 
                         if idx < scopedMirrorPlaylists.count - 1 {
-                            Divider().overlay(Color.white.opacity(0.06)).padding(.leading, 72)
+                            Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 72)
                         }
                     }
                 }
@@ -246,7 +246,7 @@ struct LibraryView: View {
             HStack {
                 Text(deps.l10n.localized("library.recentHistory"))
                     .font(.title3.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 Spacer()
                 if !allTracks.isEmpty || !historyItems.isEmpty {
                     NavigationLink {
@@ -276,7 +276,7 @@ struct LibraryView: View {
                         .padding(.vertical, 10)
 
                         if idx < recentSnapshots.count - 1 {
-                            Divider().overlay(Color.white.opacity(0.06)).padding(.leading, 72)
+                            Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 72)
                         }
                     }
                 }
@@ -296,7 +296,7 @@ struct LibraryView: View {
             HStack {
                 Text(deps.l10n.localized("library.localSection"))
                     .font(.title3.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 Spacer()
 
                 HStack(spacing: 16) {
@@ -375,7 +375,7 @@ struct LibraryView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(playlist.name)
                                         .font(.body.weight(.medium))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(.primary)
                                     Text(deps.l10n.localized("library.mixedBadge"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -399,7 +399,7 @@ struct LibraryView: View {
                         }
 
                         if idx < customPlaylists.count - 1 || !favoriteTracks.isEmpty || !localOnlyTracks.isEmpty {
-                            Divider().overlay(Color.white.opacity(0.06)).padding(.leading, 72)
+                            Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 72)
                         }
                     }
 
@@ -424,7 +424,7 @@ struct LibraryView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(deps.l10n.localized("library.favorites"))
                                         .font(.body.weight(.medium))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(.primary)
                                     Text("\(favSnaps.count) \(deps.l10n.localized("playlist.tracksCount"))")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -501,7 +501,7 @@ private struct RecentHistoryFullView: View {
                     .padding(.vertical, 10)
 
                     if idx < items.count - 1 {
-                        Divider().overlay(Color.white.opacity(0.06)).padding(.leading, 72)
+                        Divider().overlay(Color.primary.opacity(0.08)).padding(.leading, 72)
                     }
                 }
             }

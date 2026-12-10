@@ -275,14 +275,14 @@ public final class UnifiedPlaybackCoordinator {
                 attempts.append((engine, binding, persist))
             }
 
-            // Playback priority (user decision 2026-12-09): Spotify is the
-            // primary engine (App Remote plays full tracks through the
-            // Spotify app; the web-player experiment was reverted the
-            // same day), Apple Music is the secondary source, NetEase is
-            // third. YouTube Music is not part of the cross-platform fallback
-            // order, but a YouTube-sourced track itself plays on the
-            // experimental site player (music.youtube.com in a full-size
-            // WKWebView — see YouTubeSitePlayerEngine).
+            // Playback priority (user decision 2026-12-10): YouTube Music
+            // first (the site player — music.youtube.com in a full-size
+            // WKWebView, see YouTubeSitePlayerEngine), then Spotify (App
+            // Remote plays full tracks through the Spotify app), Apple
+            // Music third, NetEase last. The target attempt below is the
+            // resolved binding (the "prefer primary engine" setting
+            // defaults to YouTube Music); the cross-platform fallbacks
+            // further down follow the same order.
             if !targetEngine.requiresDirectStreamURL || playableBinding.streamURLString != nil {
                 appendAttempt(targetEngine, playableBinding, false)
             }
@@ -337,14 +337,18 @@ public final class UnifiedPlaybackCoordinator {
             }
             guard !Task.isCancelled else { return }
 
-            // Cross-platform fallbacks in priority order: Spotify -> Apple Music -> NetEase
-            // (YouTube Music is not a playback source anymore.)
-            for altPlatform in [MusicPlatform.spotify, .appleMusic, .netease] where altPlatform != resolvedBinding.platform {
+            // Cross-platform fallbacks in priority order (user decision
+            // 2026-12-10): YouTube Music -> Spotify -> Apple Music ->
+            // NetEase. YouTube Music and Spotify attempts are skipped
+            // when the platform is not signed in (the YouTube site
+            // player needs its login cookies; Spotify needs its OAuth
+            // session for App Remote).
+            for altPlatform in [MusicPlatform.youtubeMusic, .spotify, .appleMusic, .netease] where altPlatform != resolvedBinding.platform {
                 guard let altProvider = self.providers[altPlatform],
                       let altEngine = self.engines[altPlatform] else {
                     continue
                 }
-                if altPlatform == .spotify {
+                if altPlatform == .spotify || altPlatform == .youtubeMusic {
                     let isAuthed = await altProvider.isAuthenticated
                     guard isAuthed else { continue }
                 }
@@ -531,14 +535,12 @@ public final class UnifiedPlaybackCoordinator {
         }
 
         // 2. Global "Prefer Primary Engine" toggle
-        // (Default is Spotify: App Remote is the primary playback engine and
-        //  Apple Music is the secondary source — user decision 2026-12-09.
-        //  Exception: YouTube-sourced tracks stay on the experimental YouTube
-        //  site player so its playback can be evaluated on its own.)
+        // (Default is YouTube Music — user decision 2026-12-10: playback
+        //  priority is YouTube Music -> Spotify -> Apple Music ->
+        //  NetEase for every track, whatever its original source.)
         if configStore.preferPrimaryEngine,
            let preferred = configStore.preferredPrimaryPlatform,
            preferred != track.primarySource,
-           track.primarySource != .youtubeMusic,
            engines[preferred] != nil {
             if let cached = track.binding(for: preferred) {
                 return cached

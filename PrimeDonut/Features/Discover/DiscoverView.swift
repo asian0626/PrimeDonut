@@ -4,7 +4,7 @@ import SwiftData
 struct DiscoverView: View {
     @Environment(AppDependencies.self) private var deps
 
-    @State private var selectedPlatform: MusicPlatform = .netease
+    @State private var selectedPlatform: MusicPlatform = .youtubeMusic
     @State private var dailyTracks: [UnifiedTrackSnapshot] = []
     @State private var recommendedPlaylists: [RemotePlaylistDTO] = []
     @State private var playlistSearchQuery = ""
@@ -15,7 +15,9 @@ struct DiscoverView: View {
     let onOpenPlayer: () -> Void
 
     private var switchablePlatforms: [MusicPlatform] {
-        [.netease, .youtubeMusic, .spotify, .appleMusic, .local]
+        // Platform priority (user decision 2026-12-10), same order as
+        // playback: YouTube Music -> Spotify -> Apple Music -> NetEase.
+        [.youtubeMusic, .spotify, .appleMusic, .netease, .local]
     }
 
     var body: some View {
@@ -77,7 +79,7 @@ struct DiscoverView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(deps.l10n.localized("discover.title"))
                         .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
 
                     Text(deps.l10n.localized("discover.longPressSwitch"))
                         .font(.footnote)
@@ -113,7 +115,7 @@ struct DiscoverView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(deps.l10n.localized("discover.title"))
                 .font(.title3.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
@@ -150,6 +152,7 @@ struct DiscoverView: View {
                         }
                         .frame(width: 168, height: 168)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: .black.opacity(0.30), radius: 16, y: 8)
                     }
                     .buttonStyle(.plain)
 
@@ -188,6 +191,7 @@ struct DiscoverView: View {
                         }
                         .frame(width: 168, height: 168)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: .black.opacity(0.30), radius: 16, y: 8)
                     }
                     .buttonStyle(.plain)
 
@@ -226,6 +230,7 @@ struct DiscoverView: View {
                         }
                         .frame(width: 168, height: 168)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: .black.opacity(0.30), radius: 16, y: 8)
                     }
                     .buttonStyle(.plain)
                 }
@@ -269,7 +274,7 @@ struct DiscoverView: View {
         return VStack(alignment: .leading, spacing: 12) {
             Text(deps.l10n.localized("discover.charts"))
                 .font(.title3.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -296,10 +301,11 @@ struct DiscoverView: View {
                                 }
                                 .frame(width: 124, height: 124)
                                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .shadow(color: .black.opacity(0.28), radius: 12, y: 6)
 
                                 Text(deps.l10n.localized(chart.key))
                                     .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.primary)
                                     .lineLimit(1)
                             }
                             .frame(width: 124)
@@ -319,7 +325,7 @@ struct DiscoverView: View {
         return VStack(alignment: .leading, spacing: 14) {
             Text(deps.l10n.localized("discover.playlists"))
                 .font(.title3.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
@@ -329,7 +335,7 @@ struct DiscoverView: View {
                     deps.l10n.localized("discover.searchPlaylistsPlaceholder"),
                     text: $playlistSearchQuery
                 )
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .submitLabel(.search)
                 .onSubmit {
                     Task { await searchRecommendedPlaylists() }
@@ -374,7 +380,7 @@ struct DiscoverView: View {
 
                                 Text(playlist.name)
                                     .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.primary)
                                     .lineLimit(2)
                                     .multilineTextAlignment(.leading)
                             }
