@@ -1,0 +1,29 @@
+[
+  {
+    "externalTrackID": "demo-01-glazed-dawn",
+    "title": "Glazed Dawn",
+    "artist": "PrimeDonut Ensemble",
+    "album": "Liquid Glass Sessions",
+    "durationSeconds": 18.0,
+    "lrcFile": "demo_en",
+    "wavFile": "demo_en"
+  },
+  {
+    "externalTrackID": "demo-02-yozora-glass",
+    "title": "夜空のガラス (Night Sky Glass)",
+    "artist": "Aoi & The Donuts",
+    "album": "Tokyo Midnight",
+    "durationSeconds": 18.0,
+    "lrcFile": "demo_ja",
+    "wavFile": "demo_ja"
+  },
+  {
+    "externalTrackID": "demo-03-amber-breeze",
+    "title": "琥珀微風",
+    "artist": "甜甜圈樂團",
+    "album": "光影之間",
+    "durationSeconds": 18.0,
+    "lrcFile": "demo_zh",
+    "wavFile": "demo_zh"
+  }
+]
